@@ -5,7 +5,7 @@ using `xxd`, and compile a Linux executable that embeds the archive. Choose the
 Python environment when running the executable.
 
 The launcher uses Linux `memfd_create` and executes Python with a
-`/proc/self/fd/...` archive path. It creates no runtime temporary archive on disk.
+`/proc/PID/fd/...` archive path. It creates no runtime temporary archive on disk.
 The memory-backed descriptor stays open so Python can import modules throughout
 the application's lifetime. Linux can swap memory-backed pages; this is not a
 guarantee that application bytes can never reach swap storage.
@@ -129,6 +129,9 @@ Native extension modules (`.so`) cannot be imported directly from a zip archive;
 install those dependencies in the runtime environment. Code that opens resources
 using filesystem paths derived from `__file__` needs adjustment for zip loading;
 use zip-compatible resource APIs such as `importlib.resources` for package data.
-The runtime script path is `/proc/self/fd/NUMBER`, and the launcher's current
+The runtime script path is `/proc/PID/fd/NUMBER`, and the launcher's current
 working directory is preserved. Application code and dependencies can still
 write files themselves. Embedding is packaging, not source encryption.
+Spawned processes can import from the archive while the original process is
+alive and its descriptor remains open. Processes that outlive it cannot reopen
+the archive through that path.

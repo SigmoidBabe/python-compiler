@@ -69,7 +69,9 @@ int main(int argc, char **argv)
     }
 
     char archive_path[64];
-    snprintf(archive_path, sizeof(archive_path), "/proc/self/fd/%d", fd);
+    /* Spawned Python processes close unrelated descriptors.  Address the
+       launcher's descriptor through its PID so they can still open the zip. */
+    snprintf(archive_path, sizeof(archive_path), "/proc/%ld/fd/%d", (long)getpid(), fd);
     int first_arg = (argc > 2 && strcmp(argv[2], "--") == 0) ? 3 : 2;
     char **python_argv = calloc((size_t)(argc - first_arg) + 3, sizeof(char *));
     if (python_argv == NULL) {
